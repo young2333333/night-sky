@@ -88,6 +88,51 @@
       border: 8px solid #f6f1e7;
       background: #f6f1e7;
     }
+
+    .countdown {
+      margin-top: 1.85rem;
+      pointer-events: none;
+      font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: rgba(255, 236, 214, 0.42);
+      user-select: none;
+    }
+    .cd-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.36em;
+      text-indent: 0.36em;
+    }
+    .cd-time {
+      margin-top: 0.55rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.72rem;
+    }
+    .cd-unit {
+      display: flex;
+      align-items: baseline;
+      gap: 0.12rem;
+    }
+    .cd-unit b {
+      font-weight: 400;
+      font-size: 1.02rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: rgba(255, 246, 232, 0.72);
+    }
+    .cd-unit span {
+      font-size: 0.62rem;
+      letter-spacing: 0.12em;
+      color: rgba(255, 236, 214, 0.38);
+    }
+    .countdown.done {
+      font-size: 0.76rem;
+      letter-spacing: 0.4em;
+      text-indent: 0.4em;
+      color: rgba(255, 236, 214, 0.5);
+    }
+    @media (max-height: 600px) {
+      .countdown { margin-top: 1.1rem; }
+    }
   </style>
 </head>
 <body>
@@ -103,6 +148,15 @@
     <div>
       <h1>Ally</h1>
       <p class="hint">轻触夜空</p>
+      <div class="countdown" id="countdown" aria-live="polite">
+        <p class="cd-label">离见面还有</p>
+        <div class="cd-time">
+          <span class="cd-unit"><b id="cd-d">0</b><span>天</span></span>
+          <span class="cd-unit"><b id="cd-h">00</b><span>时</span></span>
+          <span class="cd-unit"><b id="cd-m">00</b><span>分</span></span>
+          <span class="cd-unit"><b id="cd-s">00</b><span>秒</span></span>
+        </div>
+      </div>
     </div>
   </div>
   <script>
@@ -703,7 +757,9 @@
 
       ctx.globalCompositeOperation = "lighter";
       ctx.drawImage(fx, 0, 0, w, h);
-  
+      requestAnimationFrame(frame);
+    }
+
     setTimeout(() => document.getElementById("photos").classList.add("show"), 1600);
     const box = document.getElementById("lightbox");
     const boxImg = box.querySelector("img");
@@ -725,8 +781,6 @@
     });
     box.addEventListener("touchstart", (e) => e.stopPropagation(), { passive: true });
 
-    requestAnimationFrame(frame);
-    }
 
     let lastAuto = 0;
     function auto(now) {
@@ -754,6 +808,29 @@
       setTimeout(() => launch(), 720);
       requestAnimationFrame(auto);
     }, 280);
+  })();
+  </script>
+
+  <script>
+  (() => {
+    const target = new Date("2026-12-04T19:00:00+08:00").getTime();
+    const el = document.getElementById("countdown");
+    const pad = (n) => String(n).padStart(2, "0");
+    const tick = () => {
+      const left = target - Date.now();
+      if (left <= 0) {
+        el.className = "countdown done";
+        el.textContent = "今晚见";
+        return;
+      }
+      const s = Math.floor(left / 1000);
+      document.getElementById("cd-d").textContent = String(Math.floor(s / 86400));
+      document.getElementById("cd-h").textContent = pad(Math.floor((s % 86400) / 3600));
+      document.getElementById("cd-m").textContent = pad(Math.floor((s % 3600) / 60));
+      document.getElementById("cd-s").textContent = pad(s % 60);
+      setTimeout(tick, 1000);
+    };
+    tick();
   })();
   </script>
 </body>
